@@ -1,4 +1,4 @@
-def rollsNearCurrentOnLine(line: str) -> int:
+def rollsNearCurrentOnLine(line, j) -> int:
     rollsAroundCurrent = 0
     if line:
         currentChar = line[j]
@@ -15,10 +15,9 @@ def rollsNearCurrentOnLine(line: str) -> int:
 
     return rollsAroundCurrent
 
-totalAccessibleRolls = 0
-with open("C:\\Users\\petro\\Documents\\Python\\AdventOfCode2025\\Day4\\Input.txt", mode="r") as file:
-    lines = list(map(str.strip, file.readlines()))
-
+def getAccessibleRolls(lines: list) -> int:
+    accessibleRolls = 0
+    
     for i in range(len(lines)):
         line = lines[i]
         lineAbove = lines[i - 1] if i > 0 else None
@@ -28,7 +27,7 @@ with open("C:\\Users\\petro\\Documents\\Python\\AdventOfCode2025\\Day4\\Input.tx
         for j in range(len(line)):
             rollsAroundCurrent = 0
             currentChar = line[j]
-            if currentChar == '.':
+            if currentChar == '.' or currentChar == 'x':
                 continue
             if currentChar != '@':
                 raise ValueError(f"Unexpected character '{currentChar}' at line {i}, position {j}")
@@ -41,10 +40,32 @@ with open("C:\\Users\\petro\\Documents\\Python\\AdventOfCode2025\\Day4\\Input.tx
             if nextChar == '@':
                 rollsAroundCurrent += 1
 
-            rollsAroundCurrent += rollsNearCurrentOnLine(lineAbove)
-            rollsAroundCurrent += rollsNearCurrentOnLine(lineBelow)
+            rollsAroundCurrent += rollsNearCurrentOnLine(lineAbove, j)
+            rollsAroundCurrent += rollsNearCurrentOnLine(lineBelow, j)
 
             if rollsAroundCurrent < 4:
-                totalAccessibleRolls += 1 
+                accessibleRolls += 1
+                line[j] = 'x' #Remove the roll
+
+    return accessibleRolls
+
+def stripAndMakeCharList(line: str) -> list:
+    line = line.strip()
+    return list(line)
+
+totalAccessibleRolls = 0
+with open("C:\\Users\\petro\\Documents\\Python\\AdventOfCode2025\\Day4\\Input.txt", mode="r") as file:
+    lines = list(map(stripAndMakeCharList, file.readlines()))
+
+    lookForRolls = True
+
+    while lookForRolls:
+        accessibleRolls = getAccessibleRolls(lines)
+        totalAccessibleRolls += accessibleRolls
+
+        print(f"Accessible rolls found this pass: {accessibleRolls}")
+
+        if accessibleRolls == 0:
+            lookForRolls = False
 
 print(f"Total accessible rolls: {totalAccessibleRolls}")
