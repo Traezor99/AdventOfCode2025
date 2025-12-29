@@ -1,19 +1,3 @@
-class Problem:
-    def __init__(self, numbers, operation):
-        self.numbers = numbers
-        self.operation = operation
-
-    def solve(self):
-        if self.operation == "+":
-            return sum(self.numbers)
-        elif self.operation == "*":
-            product = 1
-            for number in self.numbers:
-                product *= number
-            return product
-        else:
-            raise ValueError("Unsupported operation")
-        
 def solve(numberLines: list, index):
     numbers = []
 
