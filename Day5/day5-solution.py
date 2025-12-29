@@ -13,7 +13,29 @@ def isValueInRanges(value: int, ranges: list) -> bool:
             return True
     return False
 
-totalFreshIngredients = 0
+def combineRanges(ranges):
+    combinedRanges = sorted(ranges, key=lambda x: x[0])
+
+    index = 1
+    keepCombining = True
+
+    while keepCombining:
+        previousRange = combinedRanges[index - 1]
+        currentRange = combinedRanges[index]
+
+        if previousRange[1] >= currentRange[0] - 1:
+            newRange = (previousRange[0], max(previousRange[1], currentRange[1]))
+            combinedRanges[index - 1] = newRange
+            combinedRanges.pop(index)
+        else:
+            index += 1
+
+        if index >= len(combinedRanges):
+            keepCombining = False
+
+    return combinedRanges
+
+totalPossibleFreshIngredients = 0
 with open("C:\\Users\\petro\\Documents\\Python\\AdventOfCode2025\\Day5\\Input.txt", mode="r") as file:
     readRanges = True
     ranges = []
@@ -23,14 +45,15 @@ with open("C:\\Users\\petro\\Documents\\Python\\AdventOfCode2025\\Day5\\Input.tx
 
         if line == "":
             readRanges = False
-            continue
+            break
 
         if readRanges:
             ranges.append(readRange(line))
-            continue
-        
-        if isValueInRanges(int(line), ranges):
-            totalFreshIngredients += 1
 
+    combinedRanges = combineRanges(ranges)
+    print(f"Combined Ranges: {combinedRanges}")
 
-print(f"Total fresh ingredients: {totalFreshIngredients}")
+    for combinedRange in combinedRanges:
+        totalPossibleFreshIngredients += (combinedRange[1] - combinedRange[0] + 1)
+
+print(f"Total possible fresh ingredients: {totalPossibleFreshIngredients}")
