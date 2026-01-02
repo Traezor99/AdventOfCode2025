@@ -52,7 +52,6 @@ class Rectangle:
             elif point.x >= self.bottomRight.x and point.y >= self.bottomRight.y:
                 bottomRightInside = True     
 
-            #If the next point is only 1 unit away, it might be fine. Check that if this doesn't work.
             previousPoint = points[index - 1] if index > 0 else points[len(points) - 1]
             nextPoint = points[index + 1] if index < len(points) - 1 else points[0]
             hasLineThroughRectangle = self.lineThroughRectangle(previousPoint, point) or self.lineThroughRectangle(point, nextPoint)
@@ -61,12 +60,6 @@ class Rectangle:
                 break
 
         return topLeftInside and topRightInside and bottomLeftInside and bottomRightInside and not hasLineThroughRectangle
-
-class PointPair:
-    def __init__(self, point1: Point, point2: Point, area: int):
-        self.point1 = point1
-        self.point2 = point2
-        self.area = area
 
 def calculateArea(p1, p2):
     x = abs(p1.x - p2.x) + 1
@@ -80,6 +73,7 @@ def parseInputLine(line: str):
 with open("C:\\Users\\petro\\Documents\\Python\\AdventOfCode2025\\Day9\\Input.txt", mode="r") as file:
     points = list(map(parseInputLine, file.readlines()))
 
+    bestArea = 0
     pointPairs = []
     skip = 0
     while skip < len(points) - 1:
@@ -87,9 +81,9 @@ with open("C:\\Users\\petro\\Documents\\Python\\AdventOfCode2025\\Day9\\Input.tx
         for point in points[skip + 1:]:
             rectangle = Rectangle(startPoint, point)
             if rectangle.onlyRedGreenPoints(points):
-                pointPairs.append(PointPair(startPoint, point, calculateArea(startPoint, point)))
+                newArea = calculateArea(startPoint, point)
+                if newArea > bestArea:
+                    bestArea = newArea
         skip += 1
 
-    pointPairs.sort(key=lambda pair: pair.area, reverse=True)
-    print(f"{pointPairs[0].point1.x},{pointPairs[0].point1.y} to {pointPairs[0].point2.x},{pointPairs[0].point2.y}")
-    print(f"Largest area: {pointPairs[0].area}")
+    print(f"Largest area: {bestArea}")
