@@ -24,7 +24,7 @@ def parseInputLine(line: str):
     items.pop() #Remove the joltage configuration at the end
 
     lightConfig = parseLightConfig(items[0])
-    buttonConfigs = list(map(parseButtonConfig ,items[1:]))
+    buttonConfigs = list(map(parseButtonConfig, items[1:]))
 
     return (lightConfig, buttonConfigs)
 
